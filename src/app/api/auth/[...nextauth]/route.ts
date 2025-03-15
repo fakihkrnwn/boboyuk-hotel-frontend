@@ -44,7 +44,7 @@ const handler = NextAuth({
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.id = user.username;
+        token.id = user.username; // Gunakan username sebagai ID
         token.username = user.username;
         token.role = user.role;
         token.accessToken = user.token;
@@ -61,7 +61,13 @@ const handler = NextAuth({
       return session;
     },
   },
+  pages: {
+    signIn: "/auth/login", // Redirect ke halaman login jika belum login
+  },
   secret: process.env.NEXTAUTH_SECRET,
+  session: {
+    strategy: "jwt", // Gunakan JWT untuk sesi
+  },
 });
 
 export { handler as GET, handler as POST };
