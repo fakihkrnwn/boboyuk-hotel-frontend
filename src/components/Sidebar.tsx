@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FaHome, FaClipboardList, FaBed, FaUsers, FaChartBar } from "react-icons/fa";
+import { signOut } from "next-auth/react"; // ✅ Import signOut
+import { FaHome, FaClipboardList, FaBed, FaUsers, FaChartBar, FaSignOutAlt } from "react-icons/fa";
 
 const Sidebar = () => {
   const pathname = usePathname();
@@ -19,20 +20,22 @@ const Sidebar = () => {
   return (
     <div className="w-64 h-screen bg-gray-900 text-white p-5 flex flex-col border-r border-gray-700">
       <h2 className="text-lg font-bold mb-6">Hotel Admin</h2>
-      <nav className="flex flex-col space-y-4">
+
+      {/* ✅ Navigation Menu */}
+      <nav className="flex flex-col space-y-4 flex-grow">
         {menuItems.map((item) => (
-          <Link
-            key={item.path}
-            href={item.path}
-            className={`flex items-center gap-3 p-2 rounded-md transition-all ${
-              pathname === item.path ? "bg-gray-700" : "hover:bg-gray-800"
-            }`}
-          >
+          <Link key={item.path} href={item.path} className={`flex items-center gap-3 p-2 rounded-md transition-all ${pathname === item.path ? "bg-gray-700" : "hover:bg-gray-800"}`}>
             {item.icon}
             <span>{item.name}</span>
           </Link>
         ))}
       </nav>
+
+      {/* ✅ Logout Button */}
+      <button onClick={() => signOut()} className="flex items-center gap-3 p-2 mt-4 text-red-400 hover:bg-gray-800 rounded-md transition-all">
+        <FaSignOutAlt />
+        <span>Logout</span>
+      </button>
     </div>
   );
 };

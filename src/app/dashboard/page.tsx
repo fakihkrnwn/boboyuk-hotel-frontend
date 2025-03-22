@@ -1,69 +1,130 @@
 "use client";
 
-import { useSession, signOut } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import dynamic from "next/dynamic";
+import Chart from "chart.js/auto";
 
-export default function DashboardPage() {
-  const { data: session, status } = useSession();
-  const router = useRouter();
+const DashboardPage = () => {
+  const [stats, setStats] = useState({
+    occupiedRooms: 0,
+    availableRooms: 0,
+    totalRooms: 0,
+    activeReservations: 0,
+  });
+  const [checkIns, setCheckIns] = useState([]);
+  const [guestStats, setGuestStats] = useState({});
+  const chartRef = useState(null);
 
   useEffect(() => {
-    if (status === "loading") return; // Tunggu session selesai
-    if (status === "unauthenticated") {
-      router.push("/auth/login");
-    } else if (session && session.user.role !== "ADMIN") {
-      router.push("/");
-    }
-  }, [session, status, router]);
-  
+    const fetchData = async () => {
+      try {
+        const [roomsRes, reservationsRes, checkInsRes, guestStatsRes] = await Promise.all([
+          axios.get("http://localhost:5000/api/rooms"),
+          axios.get("http://localhost:5000/api/reservations"),
+          axios.get("http://localhost:5000/api/reservations/checkin-today"),
+          axios.get("http://localhost:5000/api/reservations/guest-stats"),
+        ]);
 
-  if (status === "loading") return <p>Loading...</p>;
+        const occupiedRooms = roomsRes.data.filter((room) => room.status === "OCCUPIED").length;
+        const availableRooms = roomsRes.data.filter((room) => room.status === "AVAILABLE").length;
+        const activeReservations = reservationsRes.data.filter((resv) => ["OPEN", "CHECKED_IN"].includes(resv.status)).length;
+
+        setStats({
+          occupiedRooms,
+          availableRooms,
+          totalRooms: roomsRes.data.length,
+          activeReservations,
+        });
+
+        setCheckIns(checkInsRes.data);
+        setGuestStats(guestStatsRes.data);
+
+        renderChart(guestStatsRes.data);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const renderChart = (data) => {
+    if (chartRef.current) {
+      chartRef.current.destroy(); // Hapus chart lama sebelum membuat yang baru
+    }
+    const ctx = document.getElementById("guestChart");
+    chartRef.current = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: Object.keys(data),
+        datasets: [
+          {
+            label: "Jumlah Tamu",
+            data: Object.values(data),
+            borderColor: "#4CAF50",
+            backgroundColor: "rgba(76, 175, 80, 0.2)",
+            fill: true,
+          },
+        ],
+      },
+    });
+  };
+
+  if (!stats.totalRooms) return <p>Loading...</p>;
 
   return (
-    <div className="flex h-screen">
-      {/* Sidebar */}
-      <aside className="w-64 bg-gray-800 text-white p-6">
-        <h2 className="text-lg font-bold mb-4">Admin Dashboard</h2>
-        <ul>
-          <li className="mb-2">
-            <a href="/dashboard" className="block p-2 hover:bg-gray-700">Dashboard</a>
-          </li>
-          <li className="mb-2">
-            <a href="/dashboard/booking" className="block p-2 hover:bg-gray-700">Booking</a>
-          </li>
-          <li className="mb-2">
-            <a href="/dashboard/guests" className="block p-2 hover:bg-gray-700">Guest In-House</a>
-          </li>
-        </ul>
-      </aside>
+    <div className="p-6 text-black">
+      <h1 className="text-2xl font-semibold">Dashboard</h1>
 
-      {/* Main Content */}
-      <main className="flex-1 p-6">
-        <div className="flex justify-between items-center">
-          <h1 className="text-xl font-bold">Welcome, {session?.user.username}!</h1>
-          <button onClick={() => signOut()} className="bg-red-500 text-white px-4 py-2 rounded">
-            Logout
-          </button>
-        </div>
-        <p className="mt-2">Role: {session?.user.role}</p>
+      <div className="grid grid-cols-4 gap-4 mt-6">
+        <Card title="Kamar Terisi" value={stats.occupiedRooms} color="bg-red-500" />
+        <Card title="Kamar Tersedia" value={stats.availableRooms} color="bg-green-500" />
+        <Card title="Reservasi Aktif" value={stats.activeReservations} color="bg-yellow-500" />
+        <Card title="Total Kamar" value={stats.totalRooms} color="bg-blue-500" />
+      </div>
 
-        {/* Konten Dashboard */}
-        <div className="mt-6 grid grid-cols-3 gap-4">
-          <div className="bg-blue-500 text-white p-4 rounded">
-            <h2 className="text-lg font-bold">Total Bookings</h2>
-            <p>120</p>
-          </div>
-          <div className="bg-green-500 text-white p-4 rounded">
-            <h2 className="text-lg font-bold">Available Rooms</h2>
-            <p>15</p>
-          </div>
-          <div className="bg-yellow-500 text-white p-4 rounded">
-            <h2 className="text-lg font-bold">Pending Payments</h2>
-            <p>5</p>
-          </div>
+      <div className="grid grid-cols-2 gap-6 mt-6">
+        <div>
+          <h2 className="text-lg font-semibold mb-2">Check-in Hari Ini</h2>
+          <table className="w-full border">
+            <thead>
+              <tr className="bg-gray-100">
+                <th className="border px-2 py-1">No</th>
+                <th className="border px-2 py-1">Guest</th>
+                <th className="border px-2 py-1">Check-in</th>
+                <th className="border px-2 py-1">Check-out</th>
+                <th className="border px-2 py-1">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {checkIns.map((res, index) => (
+                <tr key={res.id}>
+                  <td className="border px-2 py-1">{index + 1}</td>
+                  <td className="border px-2 py-1">{res.guest.name}</td>
+                  <td className="border px-2 py-1">{new Date(res.checkIn).toLocaleDateString()}</td>
+                  <td className="border px-2 py-1">{new Date(res.checkOut).toLocaleDateString()}</td>
+                  <td className="border px-2 py-1">{res.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </main>
+
+        <div>
+          <h2 className="text-lg font-semibold mb-2">Jumlah Tamu 7 Hari Terakhir</h2>
+          <canvas id="guestChart"></canvas>
+        </div>
+      </div>
     </div>
   );
-}
+};
+
+const Card = ({ title, value, color }) => (
+  <div className={`${color} text-white p-4 rounded`}>
+    <h2 className="text-lg font-bold">{title}</h2>
+    <p>{value}</p>
+  </div>
+);
+
+export default DashboardPage;
