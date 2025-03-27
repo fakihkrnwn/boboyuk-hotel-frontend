@@ -17,22 +17,25 @@ const PaymentPage = () => {
   // State untuk menyimpan data reservasi
   const [reservation, setReservation] = useState<any>(null);
 
-  // Ambil data dari sessionStorage saat halaman dimuat
   useEffect(() => {
     const storedRoomData = sessionStorage.getItem("selectedRoom");
     const storedReservationData = sessionStorage.getItem("bookingData");
 
     if (storedRoomData && storedReservationData) {
       const roomData = JSON.parse(storedRoomData);
-      const reservationData = JSON.parse(storedReservationData);
+      let reservationData = JSON.parse(storedReservationData);
 
       // Hitung jumlah malam
       const checkInDate = new Date(reservationData.checkIn);
       const checkOutDate = new Date(reservationData.checkOut);
       const nightCount = Math.max(1, (checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
 
+      // Hitung total harga
+      const totalPrice = roomData.price * nightCount;
+
+      // Update reservation state
       setReservation({
-        roomId: roomData.roomId, // ✅ Gunakan roomId
+        roomId: roomData.roomId,
         roomNumber: roomData.roomNumber,
         roomTypeName: roomData.roomTypeName,
         capacity: roomData.capacity,
@@ -41,8 +44,17 @@ const PaymentPage = () => {
         checkIn: reservationData.checkIn,
         checkOut: reservationData.checkOut,
         nightCount,
-        totalPrice: roomData.price * nightCount,
+        totalPrice,
       });
+
+      // ✅ Simpan totalPrice ke dalam bookingData di sessionStorage
+      const updatedBookingData = {
+        ...reservationData,
+        totalPrice, // Tambahkan total harga
+      };
+      sessionStorage.setItem("bookingData", JSON.stringify(updatedBookingData));
+
+      console.log("Updated bookingData:", updatedBookingData);
     } else {
       // Redirect ke halaman booking jika data tidak ditemukan
       router.push("/booking");

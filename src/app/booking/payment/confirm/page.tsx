@@ -36,7 +36,32 @@ const PaymentConfirmPage = () => {
     }
 
     try {
-      const response = await fetch("http://localhost:5000/api/online-reservations", {
+      // 1️⃣ Kirim request ke API pembayaran terlebih dahulu
+      const paymentResponse = await fetch("http://localhost:5000/api/payment", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          amount: reservation.totalPrice,
+          paymentMethod: paymentMethod,
+          fullName: userData.fullName,
+          email: userData.email,
+          notes: "Online Booking",
+        }),
+      });
+
+      const paymentResult = await paymentResponse.json();
+
+      if (!paymentResponse.ok) {
+        alert(`Gagal memproses pembayaran: ${paymentResult.message}`);
+        return;
+      }
+      const paymentId = paymentResult.id; // Ambil paymentId dari response
+      console.log(paymentId);
+
+      // 2️⃣ Simpan reservasi dengan menyertakan `paymentId`
+      const reservationResponse = await fetch("http://localhost:5000/api/online-reservations", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -50,27 +75,25 @@ const PaymentConfirmPage = () => {
           adults: reservation.adults,
           children: reservation.children,
           roomId: selectedRoom.roomId,
+          paymentId: paymentId, // ✅ Kirim paymentId yang didapatkan sebelumnya
           paymentMethod: paymentMethod,
           notes: userData.notes || "",
         }),
       });
 
-      const result = await response.json();
+      const reservationResult = await reservationResponse.json();
 
-      if (response.ok) {
-        // ✅ Kosongkan sessionStorage setelah pembayaran sukses
+      if (reservationResponse.ok) {
+        // ✅ Hapus data dari sessionStorage setelah reservasi berhasil
         sessionStorage.removeItem("userData");
         sessionStorage.removeItem("bookingData");
         sessionStorage.removeItem("selectedRoom");
         sessionStorage.removeItem("reservationId");
 
-        // ✅ Tampilkan alert sukses
-        alert("Pembayaran berhasil! Terima kasih telah melakukan reservasi.");
-
-        // ✅ Redirect ke halaman utama
+        alert("Pembayaran berhasil! Reservasi Anda telah dikonfirmasi.");
         router.push("/");
       } else {
-        alert(`Gagal memproses pembayaran: ${result.message}`);
+        alert(`Gagal menyimpan reservasi: ${reservationResult.message}`);
       }
     } catch (error) {
       console.error("Error processing payment:", error);
@@ -90,8 +113,7 @@ const PaymentConfirmPage = () => {
             <option value="CREDIT_CARD">Kartu Kredit</option>
             <option value="DEBIT_CARD">Kartu Debit</option>
             <option value="TRANSFER">Transfer Bank</option>
-            <option value="E-WALLET">E-Wallet</option>
-            <option value="CASH">Bayar di Tempat</option>
+            <option value="OTHER">Lainnya</option>
           </select>
         </div>
 
@@ -137,7 +159,7 @@ const PaymentConfirmPage = () => {
         <div className="mt-6 border p-4 rounded-lg shadow">
           <h2 className="text-lg font-semibold mb-3">Rincian Pembayaran</h2>
           <p>
-            <strong>Total Harga:</strong> Rp {selectedRoom.price}
+            <strong>Total Harga:</strong> Rp {reservation.totalPrice}
           </p>
         </div>
       )}

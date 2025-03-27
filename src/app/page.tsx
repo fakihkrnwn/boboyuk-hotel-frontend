@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react"; // ✅ Import signOut
 import BookingModal from "@/components/BookingModal";
+import FAQSection from "@/components/FAQSection"; // ✅ Import FAQ Section
+import HotelFacilities from "@/components/HotelFacilities"; // ✅ Import FAQ Section
+import { FaWhatsapp } from "react-icons/fa"; // ✅ Import ikon WhatsApp
 
 export default function HomePage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -16,8 +19,11 @@ export default function HomePage() {
     router.push("/booking");
   };
 
+  const whatsappNumber = "6285211112222"; // Ganti dengan nomor WhatsApp hotel
+  const whatsappMessage = encodeURIComponent("Halo, saya ingin menyampaikan pengaduan terkait layanan hotel.");
+
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-gray-100 text-black">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 text-black">
       <h1 className="text-4xl font-bold mb-4">Selamat Datang di Hotel XYZ</h1>
       <p className="text-lg text-gray-600 mb-6">Nikmati pengalaman menginap terbaik bersama kami.</p>
 
@@ -27,6 +33,23 @@ export default function HomePage() {
       <button onClick={() => signOut()} className="flex items-center gap-3 p-2 mt-4 text-red-400 hover:bg-gray-800 rounded-md transition-all">
         <span>Logout</span>
       </button>
+
+      {/* 🔹 Fasilitas Hotel & Tipe Kamar */}
+      <HotelFacilities />
+
+      {/* FAQ - Permintaan Layanan Kamar */}
+      <FAQSection />
+
+      {/* Tombol WhatsApp di sudut kanan bawah */}
+      <a
+        href={`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-6 right-6 flex items-center gap-3 px-4 py-2 bg-green-500 text-white rounded-full shadow-lg hover:bg-green-600 transition"
+      >
+        <FaWhatsapp className="text-2xl" />
+        <span className="text-lg font-semibold">Pengaduan</span>
+      </a>
 
       {/* Modal */}
       <BookingModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onConfirm={handleConfirm} />

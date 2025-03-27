@@ -142,23 +142,48 @@ const ReservationManagement = () => {
     }
   };
 
-  const handleConfirmOnlinePayment = async (reservationId: string) => {
+  const handleConfirmOnlinePayment = async (reservationId: string, paymentId: string, roomId: string) => {
     if (!session?.accessToken) return;
 
     console.log("Confirming online payment for reservation:", reservationId);
 
     try {
-      const res = await fetch(`http://localhost:5000/api/online-reservations/${reservationId}/confirm-payment`, {
+      // 1️⃣ Update status reservasi menjadi "OPEN"
+      const res1 = await fetch(`http://localhost:5000/api/online-reservations/${reservationId}/confirm-payment`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${session.accessToken}`,
         },
-        body: JSON.stringify({ status: "CONFIRMED" }),
       });
 
-      if (!res.ok) throw new Error(`Gagal mengkonfirmasi pembayaran online: ${res.status}`);
+      if (!res1.ok) throw new Error(`Gagal mengupdate status reservasi online: ${res1.status}`);
 
+      // 2️⃣ Update status pembayaran menjadi "COMPLETED"
+      const res2 = await fetch(`http://localhost:5000/api/payment/${paymentId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+        body: JSON.stringify({ status: "COMPLETED" }),
+      });
+
+      if (!res2.ok) throw new Error(`Gagal mengupdate status pembayaran: ${res2.status}`);
+
+      // 3️⃣ Update status kamar menjadi "OCCUPIED"
+      const res3 = await fetch(`http://localhost:5000/api/rooms/${roomId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+        body: JSON.stringify({ status: "OCCUPIED" }),
+      });
+
+      if (!res3.ok) throw new Error(`Gagal mengupdate status kamar: ${res3.status}`);
+
+      // 🔄 Refresh daftar reservasi online setelah konfirmasi
       fetchOnlineReservations();
     } catch (error) {
       console.error("Error confirming online payment:", error);
@@ -291,6 +316,7 @@ const ReservationManagement = () => {
             <th className="border border-gray-300 px-4 py-2">Nama</th>
             <th className="border border-gray-300 px-4 py-2">Email</th>
             <th className="border border-gray-300 px-4 py-2">Telepon</th>
+            <th className="border border-gray-300 px-4 py-2">Nomor Kamar</th>
             <th className="border border-gray-300 px-4 py-2">Check-in</th>
             <th className="border border-gray-300 px-4 py-2">Check-out</th>
             <th className="border border-gray-300 px-4 py-2">Status</th>
@@ -304,15 +330,17 @@ const ReservationManagement = () => {
                 <td className="border border-gray-300 px-4 py-2">{res.fullName}</td>
                 <td className="border border-gray-300 px-4 py-2">{res.email}</td>
                 <td className="border border-gray-300 px-4 py-2">{res.phone}</td>
+                <td className="border border-gray-300 px-4 py-2">{res.room.roomNumber}</td>
                 <td className="border border-gray-300 px-4 py-2">{res.checkIn.split("T")[0]}</td>
                 <td className="border border-gray-300 px-4 py-2">{res.checkOut.split("T")[0]}</td>
                 <td className="border border-gray-300 px-4 py-2">{res.status}</td>
                 <td className="border border-gray-300 px-4 py-2 space-x-2">
-                  {res.status === "PENDING" && (
+                  {res.status === "PENDING" && res.paymentId && (
                     <>
-                      <button onClick={() => handleConfirmOnlinePayment(res.id)} className="bg-blue-500 text-white px-3 py-1 rounded">
-                        Konfirmasi Pembayaran
+                      <button onClick={() => handleConfirmOnlinePayment(res.id, res.paymentId, res.room?.id)} className="bg-blue-500 text-white px-3 py-1 rounded">
+                        Confirm Payment
                       </button>
+
                       <button onClick={() => handleStatusUpdate(res.id, "CANCELLED")} className="bg-red-500 text-white px-3 py-1 rounded">
                         Batalkan
                       </button>
