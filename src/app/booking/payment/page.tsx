@@ -8,7 +8,7 @@ const PaymentPage = () => {
 
   // State untuk menyimpan data user
   const [userData, setUserData] = useState({
-    fullName: "",
+    name: "",
     email: "",
     phone: "",
     notes: "",
@@ -69,7 +69,7 @@ const PaymentPage = () => {
 
   // Handle klik tombol "Lanjut ke Pembayaran"
   const handleProceedToPayment = () => {
-    if (!userData.fullName || !userData.email || !userData.phone) {
+    if (!userData.name || !userData.email || !userData.phone) {
       alert("Harap lengkapi semua data diri sebelum melanjutkan.");
       return;
     }
@@ -88,7 +88,7 @@ const PaymentPage = () => {
       {/* Section 1: Data Diri */}
       <div className="mb-6 p-4 border rounded-lg shadow">
         <h2 className="text-lg font-semibold mb-3">Data Pemesan</h2>
-        <input type="text" name="fullName" placeholder="Nama Lengkap" value={userData.fullName} onChange={handleInputChange} className="border p-2 rounded w-full mb-3" />
+        <input type="text" name="name" placeholder="Nama Lengkap" value={userData.name} onChange={handleInputChange} className="border p-2 rounded w-full mb-3" />
         <input type="email" name="email" placeholder="Email" value={userData.email} onChange={handleInputChange} className="border p-2 rounded w-full mb-3" />
         <input type="tel" name="phone" placeholder="Nomor Telepon" value={userData.phone} onChange={handleInputChange} className="border p-2 rounded w-full mb-3" />
         <textarea name="notes" placeholder="Catatan Reservasi (Opsional)" value={userData.notes} onChange={handleInputChange} className="border p-2 rounded w-full"></textarea>

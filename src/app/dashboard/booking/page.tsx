@@ -238,6 +238,7 @@ const ReservationManagement = () => {
             <th className="border border-gray-300 px-4 py-2">Check-out</th>
             <th className="border border-gray-300 px-4 py-2">Status</th>
             <th className="border border-gray-300 px-4 py-2">Aksi</th>
+            <th className="border border-gray-300 px-4 py-2">Jenis</th>
           </tr>
         </thead>
         <tbody>
@@ -266,7 +267,7 @@ const ReservationManagement = () => {
                       <button onClick={() => handleStatusUpdate(res.id, "CHECKED_IN")} className="bg-green-500 text-white px-3 py-1 rounded">
                         Check In
                       </button>
-                      <button onClick={() => handleStatusUpdate(res.id, "CANCELLED")} className="bg-red-500 text-white px-3 py-1 rounded">
+                      <button onClick={() => handleStatusUpdate(res.id, "CANCELLED", res.room?.id)} className="bg-red-500 text-white px-3 py-1 rounded">
                         Cancel
                       </button>
                     </>
@@ -279,6 +280,7 @@ const ReservationManagement = () => {
                     </>
                   )}
                 </td>
+                <td className="border border-gray-300 px-4 py-2">{res.reservationType}</td>
               </tr>
             ))
           ) : (
@@ -321,6 +323,7 @@ const ReservationManagement = () => {
             <th className="border border-gray-300 px-4 py-2">Check-out</th>
             <th className="border border-gray-300 px-4 py-2">Status</th>
             <th className="border border-gray-300 px-4 py-2">Aksi</th>
+            <th className="border border-gray-300 px-4 py-2">Jenis</th>
           </tr>
         </thead>
         <tbody>

@@ -36,67 +36,80 @@ const PaymentConfirmPage = () => {
     }
 
     try {
-      // 1️⃣ Kirim request ke API pembayaran terlebih dahulu
-      const paymentResponse = await fetch("http://localhost:5000/api/payment", {
+      // 🔹 1. Periksa apakah guest sudah ada berdasarkan ID Card
+      const guestCreateRes = await fetch("http://localhost:5000/api/guests", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: reservation.totalPrice,
-          paymentMethod: paymentMethod,
-          fullName: userData.fullName,
-          email: userData.email,
-          notes: "Online Booking",
-        }),
-      });
-
-      const paymentResult = await paymentResponse.json();
-
-      if (!paymentResponse.ok) {
-        alert(`Gagal memproses pembayaran: ${paymentResult.message}`);
-        return;
-      }
-      const paymentId = paymentResult.id; // Ambil paymentId dari response
-      console.log(paymentId);
-
-      // 2️⃣ Simpan reservasi dengan menyertakan `paymentId`
-      const reservationResponse = await fetch("http://localhost:5000/api/online-reservations", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          fullName: userData.fullName,
+          name: userData.name,
           email: userData.email,
           phone: userData.phone,
-          checkIn: reservation.checkIn,
-          checkOut: reservation.checkOut,
-          adults: reservation.adults,
-          children: reservation.children,
-          roomId: selectedRoom.roomId,
-          paymentId: paymentId, // ✅ Kirim paymentId yang didapatkan sebelumnya
-          paymentMethod: paymentMethod,
-          notes: userData.notes || "",
+          idCardNumber: "", // Gunakan langsung ID Card dari input user
+          address: "test",
         }),
       });
 
-      const reservationResult = await reservationResponse.json();
+      if (!guestCreateRes.ok) throw new Error("Gagal menyimpan data tamu");
 
-      if (reservationResponse.ok) {
-        // ✅ Hapus data dari sessionStorage setelah reservasi berhasil
-        sessionStorage.removeItem("userData");
-        sessionStorage.removeItem("bookingData");
-        sessionStorage.removeItem("selectedRoom");
-        sessionStorage.removeItem("reservationId");
+      const savedGuest = await guestCreateRes.json();
+      console.log("✅ Guest baru dibuat:", savedGuest);
 
-        alert("Pembayaran berhasil! Reservasi Anda telah dikonfirmasi.");
-        router.push("/");
-      } else {
-        alert(`Gagal menyimpan reservasi: ${reservationResult.message}`);
-      }
+      // 🔹 2. Simpan Data Reservasi
+      const reservationBody = {
+        guestId: savedGuest.id,
+        checkIn: reservation.checkIn,
+        checkOut: reservation.checkOut,
+        adults: reservation.adults,
+        children: reservation.children,
+        roomId: selectedRoom.roomId,
+        status: "PENDING",
+        notes: userData.notes || "",
+        reservationType: "ONLINE",
+      };
+
+      const reservationRes = await fetch("http://localhost:5000/api/reservations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(reservationBody),
+      });
+
+      if (!reservationRes.ok) throw new Error("Gagal menyimpan reservasi");
+      const savedReservation = await reservationRes.json();
+      console.log("✅ Reservasi berhasil:", savedReservation);
+
+      // 🔹 3. Simpan Data Pembayaran
+      const paymentRes = await fetch("http://localhost:5000/api/payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reservationId: savedReservation.id,
+          amount: reservation.totalPrice,
+          paymentMethod: paymentMethod,
+          notes: "Online Reservation",
+        }),
+      });
+
+      if (!paymentRes.ok) throw new Error("Gagal menyimpan pembayaran");
+
+      // 🔹 4. Update Status Kamar Menjadi "OCCUPIED"
+      const updateRoomRes = await fetch(`http://localhost:5000/api/rooms/${selectedRoom.roomId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "OCCUPIED" }),
+      });
+
+      if (!updateRoomRes.ok) throw new Error("Gagal mengupdate status kamar");
+
+      // ✅ Jika berhasil, hapus sessionStorage
+      sessionStorage.removeItem("userData");
+      sessionStorage.removeItem("bookingData");
+      sessionStorage.removeItem("selectedRoom");
+      sessionStorage.removeItem("reservationId");
+
+      alert("Pembayaran berhasil! Reservasi Anda telah dikonfirmasi.");
+      router.push("/");
     } catch (error) {
-      console.error("Error processing payment:", error);
+      console.error("🚨 Error processing payment:", error);
       alert("Terjadi kesalahan saat memproses pembayaran.");
     }
   };
@@ -122,7 +135,7 @@ const PaymentConfirmPage = () => {
           <div className="border p-4 rounded-lg shadow">
             <h2 className="text-lg font-semibold mb-3">Informasi Pemesan</h2>
             <p>
-              <strong>Nama:</strong> {userData.fullName}
+              <strong>Nama:</strong> {userData.name}
             </p>
             <p>
               <strong>Email:</strong> {userData.email}
