@@ -100,6 +100,27 @@ const PaymentConfirmPage = () => {
 
       if (!updateRoomRes.ok) throw new Error("Gagal mengupdate status kamar");
 
+      // 🔹 5. Kirim Email Konfirmasi Pembayaran
+      const emailRes = await fetch("http://localhost:5000/api/email/send-payment-confirmation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: userData.email,
+          name: userData.name,
+          // reservationId: savedReservation.id,
+          price: reservation.totalPrice,
+          checkIn: reservation.checkIn,
+          checkOut: reservation.checkOut,
+          roomType: selectedRoom.roomTypeName,
+          roomNumber: selectedRoom.roomNumber,
+        }),
+      });
+
+      // if (!reservationRes.ok) throw new Error("Gagal menyimpan reservasi");
+
+      if (!emailRes.ok) throw new Error("Gagal mengirim email konfirmasi");
+      const savedEmail = await emailRes.json();
+      console.log("✅ Send Email berhasil:", savedEmail);
       // ✅ Jika berhasil, hapus sessionStorage
       sessionStorage.removeItem("userData");
       sessionStorage.removeItem("bookingData");
