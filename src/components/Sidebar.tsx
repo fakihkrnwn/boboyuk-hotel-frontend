@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react"; // ✅ Import signOut
-import { FaHome, FaClipboardList, FaBed, FaUsers, FaChartBar, FaSignOutAlt } from "react-icons/fa";
+import { signOut } from "next-auth/react";
+import { FaHome, FaClipboardList, FaBed, FaUsers, FaChartBar, FaSignOutAlt, FaUserPlus } from "react-icons/fa"; // ✅ Import ikon FaUserPlus
 
 const Sidebar = () => {
   const pathname = usePathname();
@@ -30,6 +30,12 @@ const Sidebar = () => {
           </Link>
         ))}
       </nav>
+
+      {/* ✅ Button Register (Navigasi ke /auth/register) */}
+      <Link href="/auth/register" className="flex items-center gap-3 p-2 text-green-400 hover:bg-gray-800 rounded-md transition-all">
+        <FaUserPlus />
+        <span>Register</span>
+      </Link>
 
       {/* ✅ Logout Button */}
       <button onClick={() => signOut()} className="flex items-center gap-3 p-2 mt-4 text-red-400 hover:bg-gray-800 rounded-md transition-all">

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { fetchWithAuth } from "@/utils/api";
 
 export default function GuestHistory() {
   const [guests, setGuests] = useState([]);
@@ -9,10 +10,22 @@ export default function GuestHistory() {
   const [filterDate, setFilterDate] = useState("");
 
   useEffect(() => {
-    axios
-      .get("http://localhost:5000/api/guests/history") // Sesuaikan dengan endpoint backend
-      .then((res) => setGuests(res.data))
-      .catch((err) => console.error("Error fetching guest history:", err));
+    const fetchGuestHistory = async () => {
+      try {
+        const res = await fetchWithAuth("http://localhost:5000/api/guests/history", {
+          method: "GET",
+        });
+
+        if (!res.ok) throw new Error("Gagal mengambil data riwayat tamu");
+
+        const data = await res.json();
+        setGuests(data);
+      } catch (err) {
+        console.error("Error fetching guest history:", err);
+      }
+    };
+
+    fetchGuestHistory();
   }, []);
 
   const filteredGuests = guests.filter((guest) => guest.reservations.some((res) => (filterDate ? res.checkIn.startsWith(filterDate) : true)));

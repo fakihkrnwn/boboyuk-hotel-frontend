@@ -36,10 +36,14 @@ const PaymentConfirmPage = () => {
     }
 
     try {
+      // endpoint to generate JWT
+      // api generate token -> token -> fetch with token headers
+
       // 🔹 1. Periksa apakah guest sudah ada berdasarkan ID Card
       const guestCreateRes = await fetch("http://localhost:5000/api/guests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        // header token
         body: JSON.stringify({
           name: userData.name,
           email: userData.email,
@@ -70,6 +74,7 @@ const PaymentConfirmPage = () => {
       const reservationRes = await fetch("http://localhost:5000/api/reservations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        // token
         body: JSON.stringify(reservationBody),
       });
 

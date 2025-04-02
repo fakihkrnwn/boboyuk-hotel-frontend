@@ -40,7 +40,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className="flex min-h-screen items-center justify-center flex-col">
       <form onSubmit={handleSubmit} className="bg-white p-6 rounded shadow-md w-80">
         <h2 className="text-lg text-black font-bold mb-4">Register</h2>
         {error && <p className="text-red-500 text-sm">{error}</p>}
@@ -52,6 +52,11 @@ export default function RegisterPage() {
           Register
         </button>
       </form>
+
+      {/* ✅ Tombol Back to Dashboard */}
+      <button onClick={() => router.push("/dashboard")} className="mt-4 px-4 py-2 bg-gray-700 text-white rounded hover:bg-gray-800 transition">
+        Back to Dashboard
+      </button>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import BookingModal from "@/components/BookingModal";
 import FAQSection from "@/components/FAQSection"; // ✅ Import FAQ Section
-import HotelFacilities from "@/components/HotelFacilities"; // ✅ Import FAQ Section
+import HotelFacilities from "@/components/HotelFacilities"; // ✅ Import Hotel Facilities
 import { FaWhatsapp } from "react-icons/fa"; // ✅ Import ikon WhatsApp
 
 export default function HomePage() {
@@ -22,7 +22,14 @@ export default function HomePage() {
   const whatsappMessage = encodeURIComponent("Halo, saya ingin menyampaikan pengaduan terkait layanan hotel.");
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 text-black">
+    <div className="relative flex flex-col items-center justify-center min-h-screen bg-gray-100 text-black">
+      {/* 🔹 Navbar di Sudut Kanan Atas */}
+      <div className="absolute top-4 right-6">
+        <button onClick={() => router.push("/auth/login")} className="px-4 py-2 bg-gray-800 text-white text-sm font-semibold rounded-md hover:bg-gray-900 transition">
+          Login Admin
+        </button>
+      </div>
+
       <h1 className="text-4xl font-bold mb-4">Selamat Datang di Hotel XYZ</h1>
       <p className="text-lg text-gray-600 mb-6">Nikmati pengalaman menginap terbaik bersama kami.</p>
 
