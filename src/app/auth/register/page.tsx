@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { fetchWithAuth } from "@/utils/api"; // Pakai helper fetch
 
 export default function RegisterPage() {
   const [username, setUsername] = useState("");
@@ -22,9 +23,8 @@ export default function RegisterPage() {
     }
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, {
+      const res = await fetchWithAuth(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, name, password }), // Hanya mengirim data yang sesuai dengan schema
       });
 
@@ -34,7 +34,6 @@ export default function RegisterPage() {
       }
 
       setSuccess("Registrasi berhasil! Silakan login.");
-      setTimeout(() => router.push("/auth/login"), 2000);
     } catch (error: any) {
       setError(error.message);
     }
@@ -46,30 +45,9 @@ export default function RegisterPage() {
         <h2 className="text-lg text-black font-bold mb-4">Register</h2>
         {error && <p className="text-red-500 text-sm">{error}</p>}
         {success && <p className="text-green-500 text-sm">{success}</p>}
-        <input
-          type="text"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          className="w-full text-gray-500 p-2 mb-2 border rounded"
-          required
-        />
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="w-full text-gray-500 p-2 mb-2 border rounded"
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full text-gray-500 p-2 mb-2 border rounded"
-          required
-        />
+        <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} className="w-full text-gray-500 p-2 mb-2 border rounded" required />
+        <input type="text" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} className="w-full text-gray-500 p-2 mb-2 border rounded" required />
+        <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full text-gray-500 p-2 mb-2 border rounded" required />
         <button type="submit" className="w-full bg-blue-500 text-white p-2 rounded">
           Register
         </button>

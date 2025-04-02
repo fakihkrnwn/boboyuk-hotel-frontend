@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
+import { fetchWithAuth } from "@/utils/api";
 
 const GuestInHouse = () => {
   const { data: session } = useSession();
@@ -11,11 +12,7 @@ const GuestInHouse = () => {
     if (!session?.accessToken) return;
 
     try {
-      const res = await fetch("http://localhost:5000/api/guests", {
-        headers: {
-          Authorization: `Bearer ${session.accessToken}`,
-        },
-      });
+      const res = await fetchWithAuth("http://localhost:5000/api/guests");
 
       if (!res.ok) throw new Error("Gagal fetch daftar tamu");
 

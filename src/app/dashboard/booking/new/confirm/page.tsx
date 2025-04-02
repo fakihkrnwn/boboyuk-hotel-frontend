@@ -2,10 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { fetchWithAuth } from "@/utils/api";
 
 const PaymentPage = () => {
-  const { data: session } = useSession();
   const router = useRouter();
 
   // 🔹 Ambil data guest dan reservasi dari sessionStorage
@@ -18,6 +17,9 @@ const PaymentPage = () => {
   useEffect(() => {
     const storedGuest = sessionStorage.getItem("guestData");
     const storedReservation = sessionStorage.getItem("reservationData");
+
+    console.log("📌 guestData dari sessionStorage:", storedGuest);
+    console.log("📌 reservationData dari sessionStorage:", storedReservation);
 
     if (storedGuest) setGuestData(JSON.parse(storedGuest));
     if (storedReservation) setReservationData(JSON.parse(storedReservation));
@@ -34,12 +36,8 @@ const PaymentPage = () => {
       let savedGuest;
 
       // 🔹 1. Cek apakah guest sudah ada berdasarkan ID Card
-      const guestCheckRes = await fetch(`http://localhost:5000/api/guests/find/${guestData.idCardNumber}`, {
+      const guestCheckRes = await fetchWithAuth(`http://localhost:5000/api/guests/find/${guestData.idCardNumber}`, {
         method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session?.accessToken}`,
-        },
       });
 
       if (guestCheckRes.ok) {
@@ -48,12 +46,10 @@ const PaymentPage = () => {
         console.log("✅ Guest sudah ada:", savedGuest);
       } else {
         // ❌ Jika tidak ditemukan, buat guest baru
+        console.log(guestData);
         const guestCreateRes = await fetch("http://localhost:5000/api/guests", {
+          headers: { "Content-Type": "application/json" }, // Tambahkan headers JSON
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session?.accessToken}`,
-          },
           body: JSON.stringify(guestData),
         });
 
@@ -76,11 +72,8 @@ const PaymentPage = () => {
       console.log("📌 Reservation Payload:", reservationBody);
 
       const reservationRes = await fetch("http://localhost:5000/api/reservations", {
+        headers: { "Content-Type": "application/json" }, // Tambahkan headers JSON
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session?.accessToken}`,
-        },
         body: JSON.stringify(reservationBody),
       });
 
@@ -90,10 +83,7 @@ const PaymentPage = () => {
       // 🔹 3. Simpan Data Pembayaran
       const paymentRes = await fetch("http://localhost:5000/api/payment", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session?.accessToken}`,
-        },
+        headers: { "Content-Type": "application/json" }, // Tambahkan headers JSON
         body: JSON.stringify({
           reservationId: savedReservation.id,
           amount: totalPrice,
@@ -105,12 +95,8 @@ const PaymentPage = () => {
       if (!paymentRes.ok) throw new Error("Gagal menyimpan pembayaran");
 
       // 🔹 4. Ubah Status Kamar ke OCCUPIED
-      const updateRoomRes = await fetch(`http://localhost:5000/api/rooms/${reservationData.roomId}`, {
+      const updateRoomRes = await fetchWithAuth(`http://localhost:5000/api/rooms/${reservationData.roomId}`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session?.accessToken}`,
-        },
         body: JSON.stringify({ status: "OCCUPIED" }),
       });
 

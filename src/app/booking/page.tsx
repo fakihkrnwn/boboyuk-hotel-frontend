@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
 
 interface Room {
   id: string;
@@ -20,19 +19,14 @@ interface RoomType {
 }
 
 const BookingPage = () => {
-  const { data: session } = useSession();
   const router = useRouter();
   const [roomTypes, setRoomTypes] = useState<RoomType[]>([]);
 
   // ✅ Fetch daftar tipe kamar dari backend
   useEffect(() => {
     const fetchRoomTypes = async () => {
-      if (!session?.accessToken) return;
-
       try {
-        const res = await fetch("http://localhost:5000/api/room-types", {
-          headers: { Authorization: `Bearer ${session.accessToken}` },
-        });
+        const res = await fetch("http://localhost:5000/api/room-types");
 
         if (!res.ok) throw new Error("Gagal mengambil data tipe kamar");
 
@@ -44,7 +38,7 @@ const BookingPage = () => {
     };
 
     fetchRoomTypes();
-  }, [session]);
+  });
 
   // ✅ Simpan kamar yang dipilih ke sessionStorage
   const handleSelectRoom = (roomType: RoomType) => {

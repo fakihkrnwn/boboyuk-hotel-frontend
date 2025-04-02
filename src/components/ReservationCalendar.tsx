@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
+import { fetchWithAuth } from "@/utils/api";
 
 interface Reservation {
   id: string;
@@ -23,7 +24,7 @@ const ReservationCalendar = () => {
 
   // Fetch daftar reservasi
   useEffect(() => {
-    fetch("http://localhost:5000/api/reservations")
+    fetchWithAuth("http://localhost:5000/api/reservations")
       .then((res) => res.json())
       .then((data) => {
         const formattedEvents = data.map((reservation: Reservation) => {
@@ -62,7 +63,7 @@ const ReservationCalendar = () => {
 
   // Fetch daftar tipe kamar dari backend
   useEffect(() => {
-    fetch("http://localhost:5000/api/room-types")
+    fetchWithAuth("http://localhost:5000/api/room-types")
       .then((res) => res.json())
       .then((data) => {
         // Ambil hanya nama tipe kamar (type) dan hilangkan duplikasi

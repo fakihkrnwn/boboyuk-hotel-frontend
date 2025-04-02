@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { fetchWithAuth } from "@/utils/api";
 import dynamic from "next/dynamic";
 import Chart from "chart.js/auto";
 
@@ -20,27 +20,36 @@ const DashboardPage = () => {
     const fetchData = async () => {
       try {
         const [roomsRes, reservationsRes, checkInsRes, guestStatsRes] = await Promise.all([
-          axios.get("http://localhost:5000/api/rooms"),
-          axios.get("http://localhost:5000/api/reservations"),
-          axios.get("http://localhost:5000/api/reservations/checkin-today"),
-          axios.get("http://localhost:5000/api/reservations/guest-stats"),
+          fetchWithAuth("http://localhost:5000/api/rooms"),
+          fetchWithAuth("http://localhost:5000/api/reservations"),
+          fetchWithAuth("http://localhost:5000/api/reservations/checkin-today"),
+          fetchWithAuth("http://localhost:5000/api/reservations/guest-stats"),
         ]);
 
-        const occupiedRooms = roomsRes.data.filter((room) => room.status === "OCCUPIED").length;
-        const availableRooms = roomsRes.data.filter((room) => room.status === "AVAILABLE").length;
-        const activeReservations = reservationsRes.data.filter((resv) => ["OPEN", "CHECKED_IN"].includes(resv.status)).length;
+        if (!roomsRes.ok || !reservationsRes.ok || !checkInsRes.ok || !guestStatsRes.ok) {
+          throw new Error("Failed to fetch one or more resources");
+        }
+
+        const roomsData = await roomsRes.json();
+        const reservationsData = await reservationsRes.json();
+        const checkInsData = await checkInsRes.json();
+        const guestStatsData = await guestStatsRes.json();
+
+        const occupiedRooms = roomsData.filter((room) => room.status === "OCCUPIED").length;
+        const availableRooms = roomsData.filter((room) => room.status === "AVAILABLE").length;
+        const activeReservations = reservationsData.filter((resv) => ["OPEN", "CHECKED_IN"].includes(resv.status)).length;
 
         setStats({
           occupiedRooms,
           availableRooms,
-          totalRooms: roomsRes.data.length,
+          totalRooms: roomsData.length,
           activeReservations,
         });
 
-        setCheckIns(checkInsRes.data);
-        setGuestStats(guestStatsRes.data);
+        setCheckIns(checkInsData);
+        setGuestStats(guestStatsData);
 
-        renderChart(guestStatsRes.data);
+        renderChart(guestStatsData);
       } catch (error) {
         console.error("Error fetching data:", error);
       }

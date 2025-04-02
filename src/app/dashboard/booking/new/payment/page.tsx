@@ -102,7 +102,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import axios from "axios"; // 🔹 Import axios untuk fetch data
+import { fetchWithAuth } from "@/utils/api"; // Pakai helper fetch
 
 export default function PaymentPage() {
   const router = useRouter();
@@ -134,16 +134,24 @@ export default function PaymentPage() {
 
   // 🔹 Cek guest berdasarkan ID Card Number (Auto-Fill jika ditemukan)
   useEffect(() => {
-    if (guest.idCardNumber.length >= 5) {
-      axios
-        .get(`http://localhost:5000/api/guests/find/${guest.idCardNumber}`)
-        .then((res) => {
-          if (res.data) {
-            setGuest(res.data); // Isi otomatis jika ditemukan
+    const fetchGuest = async () => {
+      if (guest.idCardNumber.length >= 5) {
+        try {
+          const response = await fetchWithAuth(`http://localhost:5000/api/guests/find/${guest.idCardNumber}`);
+
+          if (!response.ok) {
+            throw new Error("Guest not found");
           }
-        })
-        .catch(() => console.log("Guest not found, continue manual input."));
-    }
+
+          const data = await response.json();
+          setGuest(data); // Isi otomatis jika ditemukan
+        } catch (error) {
+          console.log("Guest not found, continue manual input.");
+        }
+      }
+    };
+
+    fetchGuest();
   }, [guest.idCardNumber]);
 
   // 🔹 Handle Submit Form

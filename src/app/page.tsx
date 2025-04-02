@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { signOut } from "next-auth/react"; // ✅ Import signOut
 import BookingModal from "@/components/BookingModal";
 import FAQSection from "@/components/FAQSection"; // ✅ Import FAQ Section
 import HotelFacilities from "@/components/HotelFacilities"; // ✅ Import FAQ Section
@@ -29,9 +28,6 @@ export default function HomePage() {
 
       <button onClick={() => setIsModalOpen(true)} className="px-6 py-3 bg-blue-600 text-white text-lg font-semibold rounded-md hover:bg-blue-700 transition">
         Booking Now
-      </button>
-      <button onClick={() => signOut()} className="flex items-center gap-3 p-2 mt-4 text-red-400 hover:bg-gray-800 rounded-md transition-all">
-        <span>Logout</span>
       </button>
 
       {/* 🔹 Fasilitas Hotel & Tipe Kamar */}

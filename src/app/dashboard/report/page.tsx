@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import axios from "axios";
+import { fetchWithAuth } from "@/utils/api"; // Pastikan import helper fetch
 import { format, subMonths } from "date-fns";
 import { Line } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, LineElement, PointElement, Title, Tooltip, Legend } from "chart.js";
@@ -38,8 +38,14 @@ const ReportsPage = () => {
   const fetchSummary = async () => {
     try {
       const queryParam = filterType === "daily" ? `date=${selectedDate}` : `month=${selectedMonth}`;
-      const response = await axios.get(`http://localhost:5000/api/reports/summary?${queryParam}`);
-      setSummary(response.data);
+      const response = await fetchWithAuth(`http://localhost:5000/api/reports/summary?${queryParam}`);
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch summary");
+      }
+
+      const data = await response.json();
+      setSummary(data);
     } catch (error) {
       console.error("Error fetching summary:", error);
     }
@@ -48,8 +54,14 @@ const ReportsPage = () => {
   const fetchReportList = async () => {
     try {
       const queryParam = filterType === "daily" ? `date=${selectedDate}` : `month=${selectedMonth}`;
-      const response = await axios.get(`http://localhost:5000/api/reports/list?${queryParam}`);
-      setReportList(response.data);
+      const response = await fetchWithAuth(`http://localhost:5000/api/reports/list?${queryParam}`);
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch report list");
+      }
+
+      const data = await response.json();
+      setReportList(data);
     } catch (error) {
       console.error("Error fetching report list:", error);
     }

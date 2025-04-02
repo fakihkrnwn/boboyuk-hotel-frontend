@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
+import { fetchWithAuth } from "@/utils/api";
 
 const RoomTypeModal = ({ isOpen, onClose, onSave, room }) => {
   const { data: session } = useSession();
@@ -46,7 +47,7 @@ const RoomTypeModal = ({ isOpen, onClose, onSave, room }) => {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/rooms", {
+      const res = await fetchWithAuth("http://localhost:5000/api/rooms", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -83,7 +84,7 @@ const RoomTypeModal = ({ isOpen, onClose, onSave, room }) => {
     }
 
     try {
-      const res = await fetch(`http://localhost:5000/api/rooms/${id}`, {
+      const res = await fetchWithAuth(`http://localhost:5000/api/rooms/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${session.accessToken}`,

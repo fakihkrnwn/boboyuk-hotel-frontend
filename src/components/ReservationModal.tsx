@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchWithAuth } from "@/utils/api";
 import { useState, useEffect } from "react";
 
 const ReservationModal = ({ isOpen, onClose, onSave, reservation }) => {
@@ -42,7 +43,7 @@ const ReservationModal = ({ isOpen, onClose, onSave, reservation }) => {
       const method = reservation ? "PUT" : "POST";
       const url = reservation ? `http://localhost:5000/api/reservations/${reservation.id}` : "http://localhost:5000/api/reservations";
 
-      await fetch(url, {
+      await fetchWithAuth(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),

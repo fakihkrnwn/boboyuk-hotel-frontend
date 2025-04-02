@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { fetchWithAuth } from "@/utils/api"; // Pakai helper fetch
 
 const NewBookingPage = () => {
   const { data: session } = useSession();
@@ -28,11 +29,7 @@ const NewBookingPage = () => {
     if (!session?.accessToken) return;
 
     try {
-      const res = await fetch("http://localhost:5000/api/room-types", {
-        headers: {
-          Authorization: `Bearer ${session.accessToken}`,
-        },
-      });
+      const res = await fetchWithAuth("http://localhost:5000/api/room-types");
 
       if (!res.ok) throw new Error("Gagal fetch tipe kamar");
 
@@ -48,11 +45,7 @@ const NewBookingPage = () => {
     if (!session?.accessToken || !roomTypeId) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/rooms?roomTypeId=${roomTypeId}`, {
-        headers: {
-          Authorization: `Bearer ${session.accessToken}`,
-        },
-      });
+      const res = await fetch(`http://localhost:5000/api/rooms?roomTypeId=${roomTypeId}`);
 
       if (!res.ok) throw new Error("Gagal fetch kamar");
 

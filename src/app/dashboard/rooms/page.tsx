@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import RoomTypeModal from "@/components/RoomTypeModal";
+import { fetchWithAuth } from "@/utils/api";
 
 const RoomManagement = () => {
   const { data: session } = useSession();
@@ -18,12 +19,7 @@ const RoomManagement = () => {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/room-types", {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session.accessToken}`, // ✅ Pakai accessToken
-        },
-      });
+      const res = await fetchWithAuth("http://localhost:5000/api/room-types");
 
       if (!res.ok) {
         throw new Error(`Error: ${res.status}`);
@@ -54,7 +50,7 @@ const RoomManagement = () => {
     const url = selectedRoom ? `http://localhost:5000/api/room-types/${selectedRoom.id}` : "http://localhost:5000/api/room-types";
 
     try {
-      await fetch(url, {
+      await fetchWithAuth(url, {
         method,
         headers: {
           "Content-Type": "application/json",
@@ -81,7 +77,7 @@ const RoomManagement = () => {
     if (!confirm("Yakin ingin menghapus tipe kamar ini?")) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/room-types/${id}`, {
+      const res = await fetchWithAuth(`http://localhost:5000/api/room-types/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${session.accessToken}`,
