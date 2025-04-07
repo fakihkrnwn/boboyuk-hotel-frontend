@@ -15,6 +15,7 @@ const Sidebar = () => {
     { name: "Room Management", path: "/dashboard/rooms", icon: <FaBed /> },
     { name: "Guest History", path: "/dashboard/guest-history", icon: <FaUsers /> },
     { name: "Report", path: "/dashboard/report", icon: <FaChartBar /> },
+    { name: "Payment", path: "/dashboard/report/payment", icon: <FaChartBar /> },
   ];
 
   return (
@@ -32,7 +33,7 @@ const Sidebar = () => {
       </nav>
 
       {/* ✅ Button Register (Navigasi ke /auth/register) */}
-      <Link href="/auth/register" className="flex items-center gap-3 p-2 text-green-400 hover:bg-gray-800 rounded-md transition-all">
+      <Link href="/admin/register" className="flex items-center gap-3 p-2 text-green-400 hover:bg-gray-800 rounded-md transition-all">
         <FaUserPlus />
         <span>Register</span>
       </Link>

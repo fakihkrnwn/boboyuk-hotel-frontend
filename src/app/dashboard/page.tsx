@@ -14,6 +14,7 @@ const DashboardPage = () => {
   });
   const [checkIns, setCheckIns] = useState([]);
   const [guestStats, setGuestStats] = useState({});
+  const [roomsNeedClean, setRoomsNeedClean] = useState([]);
   const chartRef = useState(null);
 
   useEffect(() => {
@@ -39,6 +40,8 @@ const DashboardPage = () => {
         const availableRooms = roomsData.filter((room) => room.status === "AVAILABLE").length;
         const activeReservations = reservationsData.filter((resv) => ["OPEN", "CHECKED_IN"].includes(resv.status)).length;
 
+        const needCleanRooms = roomsData.filter((room) => room.status === "NEED_CLEAN");
+
         setStats({
           occupiedRooms,
           availableRooms,
@@ -48,6 +51,7 @@ const DashboardPage = () => {
 
         setCheckIns(checkInsData);
         setGuestStats(guestStatsData);
+        setRoomsNeedClean(needCleanRooms);
 
         renderChart(guestStatsData);
       } catch (error) {
@@ -124,6 +128,39 @@ const DashboardPage = () => {
           <h2 className="text-lg font-semibold mb-2">Jumlah Tamu 7 Hari Terakhir</h2>
           <canvas id="guestChart"></canvas>
         </div>
+      </div>
+      <div className="mt-6">
+        <h2 className="text-lg font-semibold mb-2">Kamar Perlu Dibersihkan</h2>
+        <table className="w-full border">
+          <thead>
+            <tr className="bg-gray-100">
+              <th className="border px-2 py-1">No</th>
+              <th className="border px-2 py-1">Nomor Kamar</th>
+              <th className="border px-2 py-1">Tipe Kamar</th>
+              <th className="border px-2 py-1">Kapasitas</th>
+              <th className="border px-2 py-1">Harga / Malam</th>
+            </tr>
+          </thead>
+          <tbody>
+            {roomsNeedClean.length > 0 ? (
+              roomsNeedClean.map((room, index) => (
+                <tr key={room.id}>
+                  <td className="border px-2 py-1">{index + 1}</td>
+                  <td className="border px-2 py-1">{room.roomNumber}</td>
+                  <td className="border px-2 py-1">{room.roomType?.type}</td>
+                  <td className="border px-2 py-1">{room.roomType?.capacity}</td>
+                  <td className="border px-2 py-1">Rp {room.roomType?.price.toLocaleString()}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={5} className="border px-2 py-2 text-center text-gray-500">
+                  Tidak ada kamar yang perlu dibersihkan.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
     </div>
   );

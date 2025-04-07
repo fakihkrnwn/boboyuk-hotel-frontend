@@ -1,16 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { fetchWithAuth } from "@/utils/api"; // Pakai helper fetch
+import { useSession } from "next-auth/react";
+import { fetchWithAuth } from "@/utils/api";
 
 export default function RegisterPage() {
+  const { data: session, status } = useSession();
+  const router = useRouter();
+
   const [username, setUsername] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const router = useRouter();
+
+  // ⛔️ Redirect jika tidak login
+  useEffect(() => {
+    if (status === "loading") return; // Tunggu session siap
+
+    if (!session) {
+      router.replace("/admin/login"); // Redirect ke login jika tidak login
+    }
+  }, [session, status, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,19 +37,20 @@ export default function RegisterPage() {
     try {
       const res = await fetchWithAuth(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, {
         method: "POST",
-        body: JSON.stringify({ username, name, password }), // Hanya mengirim data yang sesuai dengan schema
+        body: JSON.stringify({ username, name, password }),
       });
 
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Registrasi gagal");
-      }
+      if (!res.ok) throw new Error(data.message || "Registrasi gagal");
 
       setSuccess("Registrasi berhasil! Silakan login.");
     } catch (error: any) {
       setError(error.message);
     }
   };
+
+  // ❌ Jangan render form kalau belum login
+  if (!session) return null;
 
   return (
     <div className="flex min-h-screen items-center justify-center flex-col">
@@ -53,7 +66,7 @@ export default function RegisterPage() {
         </button>
       </form>
 
-      {/* ✅ Tombol Back to Dashboard */}
+      {/* Tombol Back */}
       <button onClick={() => router.push("/dashboard")} className="mt-4 px-4 py-2 bg-gray-700 text-white rounded hover:bg-gray-800 transition">
         Back to Dashboard
       </button>

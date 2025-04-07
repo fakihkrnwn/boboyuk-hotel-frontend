@@ -42,8 +42,10 @@ const PaymentConfirmPage = () => {
       // 🔹 1. Periksa apakah guest sudah ada berdasarkan ID Card
       const guestCreateRes = await fetch("http://localhost:5000/api/guests", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // header token
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": process.env.NEXT_PUBLIC_BOOKING_API_KEY, // dari frontend
+        }, // header token
         body: JSON.stringify({
           name: userData.name,
           email: userData.email,
@@ -73,8 +75,10 @@ const PaymentConfirmPage = () => {
 
       const reservationRes = await fetch("http://localhost:5000/api/reservations", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // token
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": process.env.NEXT_PUBLIC_BOOKING_API_KEY, // dari frontend
+        }, // token
         body: JSON.stringify(reservationBody),
       });
 
@@ -85,7 +89,10 @@ const PaymentConfirmPage = () => {
       // 🔹 3. Simpan Data Pembayaran
       const paymentRes = await fetch("http://localhost:5000/api/payment", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": process.env.NEXT_PUBLIC_BOOKING_API_KEY, // dari frontend
+        },
         body: JSON.stringify({
           reservationId: savedReservation.id,
           amount: reservation.totalPrice,
@@ -99,7 +106,10 @@ const PaymentConfirmPage = () => {
       // 🔹 4. Update Status Kamar Menjadi "OCCUPIED"
       const updateRoomRes = await fetch(`http://localhost:5000/api/rooms/${selectedRoom.roomId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": process.env.NEXT_PUBLIC_BOOKING_API_KEY, // dari frontend
+        },
         body: JSON.stringify({ status: "OCCUPIED" }),
       });
 

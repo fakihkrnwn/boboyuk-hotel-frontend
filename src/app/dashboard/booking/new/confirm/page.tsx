@@ -47,7 +47,7 @@ const PaymentPage = () => {
       } else {
         // ❌ Jika tidak ditemukan, buat guest baru
         console.log(guestData);
-        const guestCreateRes = await fetch("http://localhost:5000/api/guests", {
+        const guestCreateRes = await fetchWithAuth("http://localhost:5000/api/guests", {
           headers: { "Content-Type": "application/json" }, // Tambahkan headers JSON
           method: "POST",
           body: JSON.stringify(guestData),
@@ -71,7 +71,7 @@ const PaymentPage = () => {
 
       console.log("📌 Reservation Payload:", reservationBody);
 
-      const reservationRes = await fetch("http://localhost:5000/api/reservations", {
+      const reservationRes = await fetchWithAuth("http://localhost:5000/api/reservations", {
         headers: { "Content-Type": "application/json" }, // Tambahkan headers JSON
         method: "POST",
         body: JSON.stringify(reservationBody),
@@ -81,7 +81,7 @@ const PaymentPage = () => {
       const savedReservation = await reservationRes.json();
 
       // 🔹 3. Simpan Data Pembayaran
-      const paymentRes = await fetch("http://localhost:5000/api/payment", {
+      const paymentRes = await fetchWithAuth("http://localhost:5000/api/payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" }, // Tambahkan headers JSON
         body: JSON.stringify({
