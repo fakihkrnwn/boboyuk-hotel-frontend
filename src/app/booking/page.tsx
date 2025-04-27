@@ -38,7 +38,7 @@ const BookingPage = () => {
     };
 
     fetchRoomTypes();
-  });
+  }, []);
 
   // ✅ Simpan kamar yang dipilih ke sessionStorage
   const handleSelectRoom = (roomType: RoomType) => {

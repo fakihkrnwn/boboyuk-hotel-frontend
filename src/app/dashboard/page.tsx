@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { fetchWithAuth } from "@/utils/api";
 import dynamic from "next/dynamic";
 import Chart from "chart.js/auto";
 
 const DashboardPage = () => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const chartRef = useRef<Chart | null>(null);
+
   const [stats, setStats] = useState({
     occupiedRooms: 0,
     availableRooms: 0,
@@ -15,7 +18,6 @@ const DashboardPage = () => {
   const [checkIns, setCheckIns] = useState([]);
   const [guestStats, setGuestStats] = useState({});
   const [roomsNeedClean, setRoomsNeedClean] = useState([]);
-  const chartRef = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -52,8 +54,6 @@ const DashboardPage = () => {
         setCheckIns(checkInsData);
         setGuestStats(guestStatsData);
         setRoomsNeedClean(needCleanRooms);
-
-        renderChart(guestStatsData);
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -61,12 +61,28 @@ const DashboardPage = () => {
 
     fetchData();
   }, []);
-
-  const renderChart = (data) => {
-    if (chartRef.current) {
-      chartRef.current.destroy(); // Hapus chart lama sebelum membuat yang baru
+  useEffect(() => {
+    if (guestStats && Object.keys(guestStats).length > 0) {
+      renderChart(guestStats);
     }
-    const ctx = document.getElementById("guestChart");
+  }, [guestStats]);
+
+  const renderChart = (data: any) => {
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      console.error("Canvas element not found");
+      return;
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      console.error("Failed to get 2D context");
+      return;
+    }
+
+    if (chartRef.current) {
+      chartRef.current.destroy();
+    }
+
     chartRef.current = new Chart(ctx, {
       type: "line",
       data: {
@@ -126,7 +142,7 @@ const DashboardPage = () => {
 
         <div>
           <h2 className="text-lg font-semibold mb-2">Jumlah Tamu 7 Hari Terakhir</h2>
-          <canvas id="guestChart"></canvas>
+          <canvas id="guestChart" ref={canvasRef}></canvas>
         </div>
       </div>
       <div className="mt-6">

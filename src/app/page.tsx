@@ -23,13 +23,7 @@ export default function HomePage() {
 
   return (
     <div className="relative flex flex-col items-center justify-center min-h-screen bg-gray-100 text-black">
-      {/* 🔹 Navbar di Sudut Kanan Atas */}
-      <div className="absolute top-4 right-6">
-        <button onClick={() => router.push("/auth/login")} className="px-4 py-2 bg-gray-800 text-white text-sm font-semibold rounded-md hover:bg-gray-900 transition">
-          Login Admin
-        </button>
-      </div>
-
+      <div className="pt-60"></div>
       <h1 className="text-4xl font-bold mb-4">Selamat Datang di Hotel XYZ</h1>
       <p className="text-lg text-gray-600 mb-6">Nikmati pengalaman menginap terbaik bersama kami.</p>
 

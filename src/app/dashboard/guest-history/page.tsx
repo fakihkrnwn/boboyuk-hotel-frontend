@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { fetchWithAuth } from "@/utils/api";
@@ -55,8 +56,8 @@ export default function GuestHistory() {
         </thead>
         <tbody>
           {filteredGuests.map((guest) => (
-            <>
-              <tr key={guest.id} className="border-b">
+            <React.Fragment key={guest.id}>
+              <tr className="border-b">
                 <td className="border px-4 py-2">{guest.name}</td>
                 <td className="border px-4 py-2">{guest.idCardNumber}</td>
                 <td className="border px-4 py-2">{guest.email}</td>
@@ -70,10 +71,9 @@ export default function GuestHistory() {
                 </td>
               </tr>
 
-              {/* Expandable Row untuk menampilkan riwayat reservasi */}
               {expanded === guest.id && (
                 <tr>
-                  <td colSpan={6} className="bg-gray-50 px-4 py-2">
+                  <td colSpan={7} className="bg-gray-50 px-4 py-2">
                     <h3 className="text-lg font-semibold">Riwayat Menginap:</h3>
                     <table className="w-full border mt-2">
                       <thead>
@@ -106,7 +106,7 @@ export default function GuestHistory() {
                   </td>
                 </tr>
               )}
-            </>
+            </React.Fragment>
           ))}
         </tbody>
       </table>
