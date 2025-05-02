@@ -1,5 +1,7 @@
 # Sistem Manajemen Hotel – Frontend
 
+❗❗❗ Pastikan backend app telah berjalan di http://localhost:5000
+
 ## 1. Run the app
 
 ### 1.1 Clone Repository
@@ -19,11 +21,9 @@ npm install .
 
 1. Create your .env file
 
-```sh
-touch .env
-```
+![Screenshot 2025-05-03 012724](https://github.com/user-attachments/assets/284c2cd7-3b54-4607-b0d5-f8d069d41347)
 
-2. Copy and paste below into your .env file
+3. Copy and paste below into your .env file
 
 ```sh
 NEXT_PUBLIC_API_URL=http://localhost:5000
@@ -57,4 +57,9 @@ dan bagi admin dapat mengunjungi
 
 ```sh
 http://localhost:3000/admin/login
+```
+Admin dapat login dengan akun berikut:
+```sh
+username : admin
+password : admin
 ```
