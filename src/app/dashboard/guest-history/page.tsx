@@ -13,7 +13,7 @@ export default function GuestHistory() {
   useEffect(() => {
     const fetchGuestHistory = async () => {
       try {
-        const res = await fetchWithAuth("http://localhost:5000/api/guests/history", {
+        const res = await fetchWithAuth("http://localhost:8080/api/guests/history", {
           method: "GET",
         });
 

@@ -29,7 +29,7 @@ const NewBookingPage = () => {
     if (!session?.accessToken) return;
 
     try {
-      const res = await fetchWithAuth("http://localhost:5000/api/room-types");
+      const res = await fetchWithAuth("http://localhost:8080/api/room-types");
 
       if (!res.ok) throw new Error("Gagal fetch tipe kamar");
 
@@ -45,7 +45,7 @@ const NewBookingPage = () => {
     if (!session?.accessToken || !roomTypeId) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/rooms?roomTypeId=${roomTypeId}`);
+      const res = await fetch(`http://localhost:8080/api/rooms?roomTypeId=${roomTypeId}`);
 
       if (!res.ok) throw new Error("Gagal fetch kamar");
 

@@ -21,7 +21,7 @@ const ReservationManagement = () => {
     if (!session?.accessToken) return;
 
     try {
-      const res = await fetchWithAuth("http://localhost:5000/api/reservations");
+      const res = await fetchWithAuth("http://localhost:8080/api/reservations");
 
       if (!res.ok) throw new Error(`Error: ${res.status}`);
 
@@ -43,7 +43,7 @@ const ReservationManagement = () => {
     try {
       if (newStatus === "CANCELLED") {
         // 🔹 1. Update status reservasi menjadi CANCELLED
-        const res1 = await fetchWithAuth(`http://localhost:5000/api/reservations/${reservationId}/status`, {
+        const res1 = await fetchWithAuth(`http://localhost:8080/api/reservations/${reservationId}/status`, {
           method: "PUT",
           body: JSON.stringify({ status: "CANCELLED" }),
         });
@@ -52,7 +52,7 @@ const ReservationManagement = () => {
 
         // 🔹 2. Update status kamar menjadi AVAILABLE jika ada roomId
         if (roomId) {
-          const res2 = await fetchWithAuth(`http://localhost:5000/api/rooms/${roomId}`, {
+          const res2 = await fetchWithAuth(`http://localhost:8080/api/rooms/${roomId}`, {
             method: "PATCH",
             body: JSON.stringify({ status: "AVAILABLE" }),
           });
@@ -62,7 +62,7 @@ const ReservationManagement = () => {
 
         // 🔹 3. Update status pembayaran menjadi FAILED jika ada paymentId
         if (paymentId) {
-          const res3 = await fetchWithAuth(`http://localhost:5000/api/payment/${paymentId}`, {
+          const res3 = await fetchWithAuth(`http://localhost:8080/api/payment/${paymentId}`, {
             method: "PATCH",
             body: JSON.stringify({ status: "FAILED" }),
           });
@@ -71,7 +71,7 @@ const ReservationManagement = () => {
         }
       } else {
         // ✅ Update status reservasi seperti biasa
-        const res = await fetchWithAuth(`http://localhost:5000/api/reservations/${reservationId}/status`, {
+        const res = await fetchWithAuth(`http://localhost:8080/api/reservations/${reservationId}/status`, {
           method: "PUT",
           body: JSON.stringify({ status: newStatus }),
         });
@@ -92,7 +92,7 @@ const ReservationManagement = () => {
 
     try {
       // Ambil detail reservasi dulu
-      const reservationRes = await fetchWithAuth(`http://localhost:5000/api/reservations/${reservationId}`, {
+      const reservationRes = await fetchWithAuth(`http://localhost:8080/api/reservations/${reservationId}`, {
         method: "GET",
       });
 
@@ -115,14 +115,14 @@ const ReservationManagement = () => {
         return;
       }
 
-      const res1 = await fetchWithAuth(`http://localhost:5000/api/reservations/${reservationId}`, {
+      const res1 = await fetchWithAuth(`http://localhost:8080/api/reservations/${reservationId}`, {
         method: "PUT",
         body: JSON.stringify({ status: "OPEN" }),
       });
 
       if (!res1.ok) throw new Error(`Gagal mengupdate reservasi: ${res1.status}`);
 
-      const res2 = await fetchWithAuth(`http://localhost:5000/api/payment/${paymentId}`, {
+      const res2 = await fetchWithAuth(`http://localhost:8080/api/payment/${paymentId}`, {
         method: "PATCH",
         body: JSON.stringify({ status: "COMPLETED" }),
       });
@@ -270,7 +270,7 @@ const ReservationManagement = () => {
 
                   try {
                     // 1️⃣ Update data tamu dengan ID Card Number
-                    const updateGuestRes = await fetchWithAuth(`http://localhost:5000/api/guests/${selectedReservation.guest.id}`, {
+                    const updateGuestRes = await fetchWithAuth(`http://localhost:8080/api/guests/${selectedReservation.guest.id}`, {
                       method: "PUT",
                       body: JSON.stringify({
                         idCardNumber,
@@ -282,7 +282,7 @@ const ReservationManagement = () => {
                     console.log("✅ Guest ID Card Number updated successfully.");
 
                     // 2️⃣ Update status reservasi menjadi OPEN
-                    const updateReservationRes = await fetchWithAuth(`http://localhost:5000/api/reservations/${selectedReservation.id}`, {
+                    const updateReservationRes = await fetchWithAuth(`http://localhost:8080/api/reservations/${selectedReservation.id}`, {
                       method: "PUT",
                       body: JSON.stringify({ status: "OPEN" }),
                     });
@@ -293,7 +293,7 @@ const ReservationManagement = () => {
 
                     // 3️⃣ Update status pembayaran menjadi COMPLETED
                     if (selectedPaymentId) {
-                      const updatePaymentRes = await fetchWithAuth(`http://localhost:5000/api/payment/${selectedPaymentId}`, {
+                      const updatePaymentRes = await fetchWithAuth(`http://localhost:8080/api/payment/${selectedPaymentId}`, {
                         method: "PATCH",
                         body: JSON.stringify({ status: "COMPLETED" }),
                       });

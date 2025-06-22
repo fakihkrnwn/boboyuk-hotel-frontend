@@ -30,7 +30,7 @@
 //     if (guest.idCardNumber.length >= 5) {
 //       // Cari hanya jika input minimal 8 karakter
 //       axios
-//         .get(`http://localhost:5000/api/guests/find/${guest.idCardNumber}`)
+//         .get(`http://localhost:8080/api/guests/find/${guest.idCardNumber}`)
 //         .then((res) => {
 //           if (res.data) {
 //             setGuest(res.data); // Isi otomatis jika ditemukan
@@ -137,7 +137,7 @@ export default function PaymentPage() {
     const fetchGuest = async () => {
       if (guest.idCardNumber.length >= 5) {
         try {
-          const response = await fetchWithAuth(`http://localhost:5000/api/guests/find/${guest.idCardNumber}`);
+          const response = await fetchWithAuth(`http://localhost:8080/api/guests/find/${guest.idCardNumber}`);
 
           if (!response.ok) {
             throw new Error("Guest not found");

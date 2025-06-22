@@ -12,7 +12,7 @@ const GuestInHouse = () => {
     if (!session?.accessToken) return;
 
     try {
-      const res = await fetchWithAuth("http://localhost:5000/api/guests");
+      const res = await fetchWithAuth("http://localhost:8080/api/guests");
 
       if (!res.ok) throw new Error("Gagal fetch daftar tamu");
 

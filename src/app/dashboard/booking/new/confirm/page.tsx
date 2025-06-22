@@ -36,7 +36,7 @@ const PaymentPage = () => {
       let savedGuest;
 
       // 🔹 1. Cek apakah guest sudah ada berdasarkan ID Card
-      const guestCheckRes = await fetchWithAuth(`http://localhost:5000/api/guests/find/${guestData.idCardNumber}`, {
+      const guestCheckRes = await fetchWithAuth(`http://localhost:8080/api/guests/find/${guestData.idCardNumber}`, {
         method: "GET",
       });
 
@@ -47,7 +47,7 @@ const PaymentPage = () => {
       } else {
         // ❌ Jika tidak ditemukan, buat guest baru
         console.log(guestData);
-        const guestCreateRes = await fetchWithAuth("http://localhost:5000/api/guests", {
+        const guestCreateRes = await fetchWithAuth("http://localhost:8080/api/guests", {
           headers: { "Content-Type": "application/json" }, // Tambahkan headers JSON
           method: "POST",
           body: JSON.stringify(guestData),
@@ -71,7 +71,7 @@ const PaymentPage = () => {
 
       console.log("📌 Reservation Payload:", reservationBody);
 
-      const reservationRes = await fetchWithAuth("http://localhost:5000/api/reservations", {
+      const reservationRes = await fetchWithAuth("http://localhost:8080/api/reservations", {
         headers: { "Content-Type": "application/json" }, // Tambahkan headers JSON
         method: "POST",
         body: JSON.stringify(reservationBody),
@@ -81,7 +81,7 @@ const PaymentPage = () => {
       const savedReservation = await reservationRes.json();
 
       // 🔹 3. Simpan Data Pembayaran
-      const paymentRes = await fetchWithAuth("http://localhost:5000/api/payment", {
+      const paymentRes = await fetchWithAuth("http://localhost:8080/api/payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" }, // Tambahkan headers JSON
         body: JSON.stringify({
@@ -95,7 +95,7 @@ const PaymentPage = () => {
       if (!paymentRes.ok) throw new Error("Gagal menyimpan pembayaran");
 
       // 🔹 4. Ubah Status Kamar ke OCCUPIED
-      const updateRoomRes = await fetchWithAuth(`http://localhost:5000/api/rooms/${reservationData.roomId}`, {
+      const updateRoomRes = await fetchWithAuth(`http://localhost:8080/api/rooms/${reservationData.roomId}`, {
         method: "PATCH",
         body: JSON.stringify({ status: "OCCUPIED" }),
       });

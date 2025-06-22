@@ -1,6 +1,6 @@
 # Sistem Manajemen Hotel – Frontend
 
-❗❗❗ Pastikan backend app telah berjalan di http://localhost:5000
+❗❗❗ Pastikan backend app telah berjalan di http://localhost:8080
 
 ## 1. Run the app
 
@@ -26,7 +26,7 @@ npm install .
 3. Copy and paste below into your .env file
 
 ```sh
-NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_API_URL=http://localhost:8080
 NEXTAUTH_SECRET=your_secret_key
 NEXT_PUBLIC_BOOKING_API_KEY=booking_public
 ```

@@ -19,7 +19,7 @@ const RoomManagement = () => {
     }
 
     try {
-      const res = await fetchWithAuth("http://localhost:5000/api/room-types");
+      const res = await fetchWithAuth("http://localhost:8080/api/room-types");
 
       if (!res.ok) {
         throw new Error(`Error: ${res.status}`);
@@ -47,7 +47,7 @@ const RoomManagement = () => {
     }
 
     const method = selectedRoom ? "PUT" : "POST";
-    const url = selectedRoom ? `http://localhost:5000/api/room-types/${selectedRoom.id}` : "http://localhost:5000/api/room-types";
+    const url = selectedRoom ? `http://localhost:8080/api/room-types/${selectedRoom.id}` : "http://localhost:8080/api/room-types";
 
     try {
       await fetchWithAuth(url, {
@@ -77,7 +77,7 @@ const RoomManagement = () => {
     if (!confirm("Yakin ingin menghapus tipe kamar ini?")) return;
 
     try {
-      const res = await fetchWithAuth(`http://localhost:5000/api/room-types/${id}`, {
+      const res = await fetchWithAuth(`http://localhost:8080/api/room-types/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${session.accessToken}`,

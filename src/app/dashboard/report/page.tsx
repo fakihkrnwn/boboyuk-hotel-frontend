@@ -38,7 +38,7 @@ const ReportsPage = () => {
   const fetchSummary = async () => {
     try {
       const queryParam = filterType === "daily" ? `date=${selectedDate}` : `month=${selectedMonth}`;
-      const response = await fetchWithAuth(`http://localhost:5000/api/reports/summary?${queryParam}`);
+      const response = await fetchWithAuth(`http://localhost:8080/api/reports/summary?${queryParam}`);
 
       if (!response.ok) {
         throw new Error("Failed to fetch summary");
@@ -54,7 +54,7 @@ const ReportsPage = () => {
   const fetchReportList = async () => {
     try {
       const queryParam = filterType === "daily" ? `date=${selectedDate}` : `month=${selectedMonth}`;
-      const response = await fetchWithAuth(`http://localhost:5000/api/reports/list?${queryParam}`);
+      const response = await fetchWithAuth(`http://localhost:8080/api/reports/list?${queryParam}`);
 
       if (!response.ok) {
         throw new Error("Failed to fetch report list");

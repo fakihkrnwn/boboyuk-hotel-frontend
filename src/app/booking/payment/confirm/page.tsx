@@ -40,7 +40,7 @@ const PaymentConfirmPage = () => {
       // api generate token -> token -> fetch with token headers
 
       // 🔹 1. Periksa apakah guest sudah ada berdasarkan ID Card
-      const guestCreateRes = await fetch("http://localhost:5000/api/guests", {
+      const guestCreateRes = await fetch("http://localhost:8080/api/guests", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -73,7 +73,7 @@ const PaymentConfirmPage = () => {
         reservationType: "ONLINE",
       };
 
-      const reservationRes = await fetch("http://localhost:5000/api/reservations", {
+      const reservationRes = await fetch("http://localhost:8080/api/reservations", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -87,7 +87,7 @@ const PaymentConfirmPage = () => {
       console.log("✅ Reservasi berhasil:", savedReservation);
 
       // 🔹 3. Simpan Data Pembayaran
-      const paymentRes = await fetch("http://localhost:5000/api/payment", {
+      const paymentRes = await fetch("http://localhost:8080/api/payment", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -104,7 +104,7 @@ const PaymentConfirmPage = () => {
       if (!paymentRes.ok) throw new Error("Gagal menyimpan pembayaran");
 
       // 🔹 4. Update Status Kamar Menjadi "OCCUPIED"
-      const updateRoomRes = await fetch(`http://localhost:5000/api/rooms/${selectedRoom.roomId}`, {
+      const updateRoomRes = await fetch(`http://localhost:8080/api/rooms/${selectedRoom.roomId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -116,7 +116,7 @@ const PaymentConfirmPage = () => {
       if (!updateRoomRes.ok) throw new Error("Gagal mengupdate status kamar");
 
       // 🔹 5. Kirim Email Konfirmasi Pembayaran
-      const emailRes = await fetch("http://localhost:5000/api/email/send-payment-confirmation", {
+      const emailRes = await fetch("http://localhost:8080/api/email/send-payment-confirmation", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

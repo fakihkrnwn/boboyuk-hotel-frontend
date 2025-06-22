@@ -23,10 +23,10 @@ const DashboardPage = () => {
     const fetchData = async () => {
       try {
         const [roomsRes, reservationsRes, checkInsRes, guestStatsRes] = await Promise.all([
-          fetchWithAuth("http://localhost:5000/api/rooms"),
-          fetchWithAuth("http://localhost:5000/api/reservations"),
-          fetchWithAuth("http://localhost:5000/api/reservations/checkin-today"),
-          fetchWithAuth("http://localhost:5000/api/reservations/guest-stats"),
+          fetchWithAuth("http://localhost:8080/api/rooms"),
+          fetchWithAuth("http://localhost:8080/api/reservations"),
+          fetchWithAuth("http://localhost:8080/api/reservations/checkin-today"),
+          fetchWithAuth("http://localhost:8080/api/reservations/guest-stats"),
         ]);
 
         if (!roomsRes.ok || !reservationsRes.ok || !checkInsRes.ok || !guestStatsRes.ok) {

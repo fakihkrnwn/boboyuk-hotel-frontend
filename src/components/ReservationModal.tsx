@@ -41,7 +41,7 @@ const ReservationModal = ({ isOpen, onClose, onSave, reservation }) => {
 
     try {
       const method = reservation ? "PUT" : "POST";
-      const url = reservation ? `http://localhost:5000/api/reservations/${reservation.id}` : "http://localhost:5000/api/reservations";
+      const url = reservation ? `http://localhost:8080/api/reservations/${reservation.id}` : "http://localhost:8080/api/reservations";
 
       await fetchWithAuth(url, {
         method,

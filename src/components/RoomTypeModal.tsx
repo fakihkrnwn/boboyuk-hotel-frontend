@@ -30,7 +30,7 @@ const RoomTypeModal = ({ isOpen, onClose, onSave, room }) => {
 
   const fetchRooms = async (roomTypeId) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/rooms?roomTypeId=${roomTypeId}`);
+      const res = await fetch(`http://localhost:8080/api/rooms?roomTypeId=${roomTypeId}`);
       const data = await res.json();
       setRoomNumbers(data);
     } catch (error) {
@@ -47,7 +47,7 @@ const RoomTypeModal = ({ isOpen, onClose, onSave, room }) => {
     }
 
     try {
-      const res = await fetchWithAuth("http://localhost:5000/api/rooms", {
+      const res = await fetchWithAuth("http://localhost:8080/api/rooms", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -84,7 +84,7 @@ const RoomTypeModal = ({ isOpen, onClose, onSave, room }) => {
     }
 
     try {
-      const res = await fetchWithAuth(`http://localhost:5000/api/rooms/${id}`, {
+      const res = await fetchWithAuth(`http://localhost:8080/api/rooms/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${session.accessToken}`,

@@ -10,7 +10,7 @@ export default function RoomTypes() {
   useEffect(() => {
     const fetchRoomTypes = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/room-types");
+        const response = await fetch("http://localhost:8080/api/room-types");
         const data = await response.json();
         setRoomTypes(data);
       } catch (error) {

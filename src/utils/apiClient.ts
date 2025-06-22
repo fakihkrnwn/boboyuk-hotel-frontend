@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:5000/api"; // Sesuaikan dengan backend
+const API_BASE_URL = "http://localhost:8080/api"; // Sesuaikan dengan backend
 
 const apiClient = async (endpoint: string, { method = "GET", body, headers = {}, auth = true }: RequestInit & { auth?: boolean } = {}) => {
   const options: RequestInit = {
