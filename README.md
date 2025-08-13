@@ -1,4 +1,4 @@
-# Sistem Manajemen Hotel – Frontend
+# Boboyuk Hotel – Frontend
 
 ❗❗❗ Pastikan backend app telah berjalan di http://localhost:8080
 
@@ -7,8 +7,8 @@
 ### 1.1 Clone Repository
 
 ```sh
-git clone https://github.com/codenito-id/sistem-manajemen-hotel-frontend.git
-cd sistem-manajemen-hotel-frontend
+git clone https://github.com/fakihkrnwn/boboyuk-hotel-frontend.git
+cd boboyuk-hotel-frontend
 ```
 
 ### 1.2 Install Dependencies
@@ -45,7 +45,7 @@ npm run start
 
 Server akan berjalan di http://localhost:3000.
 
-### 1.6 Akses website sistem-manajemen-hotel
+### 1.6 Akses website boboyuk-hotel
 
 Bagi tamu atau guest dapat mengunjungi
 
