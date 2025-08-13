@@ -24,7 +24,7 @@ export default function HomePage() {
   return (
     <div className="relative flex flex-col items-center justify-center min-h-screen bg-gray-100 text-black">
       <div className="pt-60"></div>
-      <h1 className="text-4xl font-bold mb-4">Selamat Datang di Hotel XYZ</h1>
+      <h1 className="text-4xl font-bold mb-4">Selamat Datang di Boboyuk Hotel </h1>
       <p className="text-lg text-gray-600 mb-6">Nikmati pengalaman menginap terbaik bersama kami.</p>
 
       <button onClick={() => setIsModalOpen(true)} className="px-6 py-3 bg-blue-600 text-white text-lg font-semibold rounded-md hover:bg-blue-700 transition">
