@@ -19,11 +19,7 @@ npm install .
 
 ### 1.3 Env Configuration
 
-1. Create your .env file
-
-![Screenshot 2025-05-03 012724](https://github.com/user-attachments/assets/284c2cd7-3b54-4607-b0d5-f8d069d41347)
-
-3. Copy and paste below into your .env file
+1. Copy and paste below into your .env file
 
 ```sh
 NEXT_PUBLIC_API_URL=http://localhost:8080
